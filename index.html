@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Surat SDPPI - RAPI</title>
+<style>
+  *{box-sizing:border-box; font-family:Arial, sans-serif}
+  body{margin:0; background:#f2f2f2; display:flex; flex-wrap:wrap}
+  .form{width:380px; background:white; padding:20px; min-height:100vh}
+  .form h2{margin:0 0 10px; font-size:18px}
+  .form label{font-size:13px; font-weight:bold; display:block; margin-top:12px}
+  .form input, .form select{width:100%; padding:9px; margin-top:4px; border:1px solid #ccc; border-radius:6px}
+  .row{display:flex; gap:8px}
+  .row > div{flex:1}
+  .btn{width:100%; padding:12px; border:0; border-radius:8px; font-weight:bold; cursor:pointer; margin-top:12px}
+  .btn-print{background:#111; color:white}
+  .btn-pdf{background:#D93025; color:white}
+  .preview-wrap{flex:1; padding:20px; overflow:auto}
+  .kertas{background:white; width:210mm; min-height:297mm; margin:auto; padding:15mm 20mm 10mm 20mm; font-family:"Times New Roman", serif; font-size:12pt; line-height:1.35; box-shadow:0 0 12px rgba(0,0,0,.2)}
+  .tanggal{text-align:right}
+  .isi{text-align:justify; margin:8px 0}
+  .data td{vertical-align:top; padding:1px 4px}
+  .bawah{display:flex; justify-content:space-between; align-items:flex-start; margin-top:12px; gap:15px}
+  /* TTD - UKURAN UMUM, DIPATOK 140 x 75 */
+  .ttd{flex:1; padding-top:5px}
+  .ttd img{
+    width:140px !important;
+    height:75px !important;
+    object-fit:contain;
+    display:block;
+    margin:4px 0 2px 5px;
+    background:transparent;
+  }
+  .nama-ttd{font-weight:bold; text-decoration:underline; margin-top:2px; font-size:12pt}
+  /* KANAN: KTA + KTP LURUS, UKURAN DIPATOK SAMA */
+  .lampiran-kanan{width:330px; flex-shrink:0}
+  .lampiran-kanan .box{text-align:center; margin-bottom:12px}
+  .lampiran-kanan .box p{font-size:9pt; margin:0 0 4px; font-weight:bold}
+  .lampiran-kanan .box img{
+    width:330px !important;
+    height:210px !important;
+    object-fit:contain;
+    background:white;
+    border:1px solid #ddd;
+    display:block;
+    margin:auto;
+  }
+  @media print{
+    @page{size:A4; margin:0}
+    body{background:white; display:block}
+    .form{display:none !important}
+    .preview-wrap{padding:0; overflow:visible}
+    .kertas{box-shadow:none; width:210mm; height:297mm; margin:0; padding:15mm 20mm 10mm 20mm; overflow:hidden}
+  }
+</style>
+</head>
+<body>
+
+<div class="form">
+  <h2>Isi Data Surat</h2>
+  <label>Kab / Kota</label>
+  <input id="inKab" value="Gowa" oninput="update()">
+  <label>Tanggal / Bulan / Tahun</label>
+  <div class="row">
+    <div><input id="inTgl" type="number" value="23" oninput="update()"></div>
+    <div>
+      <select id="inBulan" onchange="update()">
+        <option>Januari</option><option>Februari</option><option>Maret</option><option>April</option><option>Mei</option><option>Juni</option><option>Juli</option><option>Agustus</option><option>September</option><option>Oktober</option><option>November</option><option selected>Desember</option>
+      </select>
+    </div>
+    <div><input id="inTahun" type="number" value="2026" oninput="update()"></div>
+  </div>
+  <label>Nama Lengkap</label>
+  <input id="inNama" value="KASMAWATI DG KANANG" oninput="update()">
+  <label>Callsign</label>
+  <input id="inCall" value="JZ24AUY" oninput="update()">
+  <label>No. HP / Cp.</label>
+  <input id="inCp" value="0853-4172-0412" oninput="update()">
+  <label>Foto TTD - Latar Otomatis Terhapus</label>
+  <input type="file" accept="image/*" onchange="loadImg(event,'imgTTD')">
+  <label>Foto KTA</label>
+  <input type="file" accept="image/*" onchange="loadImg(event,'imgKTA')">
+  <label>Foto KTP</label>
+  <input type="file" accept="image/*" onchange="loadImg(event,'imgKTP')">
+  <button class="btn btn-print" onclick="window.print()">🖨️ CETAK</button>
+  <button class="btn btn-pdf" onclick="window.print()">📄 SAVE TO PDF</button>
+</div>
+
+<div class="preview-wrap">
+  <div class="kertas">
+    <div class="tanggal"><span id="outKab">Gowa</span>, <span id="outTgl">23</span> <span id="outBulan">Desember</span> <span id="outTahun">2026</span></div>
+    <p>Kepada<br>Yth. Kepala Balmon Kelas I Makassar<br>Di - <span id="outKab2">Gowa</span></p>
+    <p>Assalamualaikum Wr.Wb.</p>
+    <p>Dengan hormat,</p>
+    <p>Saya yang bertanda tangan di bawah ini:</p>
+    <table class="data"><tr><td>Nama</td><td>:</td><td id="outNama">KASMAWATI DG KANANG</td></tr><tr><td>Callsign</td><td>:</td><td id="outCall">JZ24AUY</td></tr></table>
+    <p class="isi">Bermaksud untuk mensinkronkan data pada SDPPI untuk perpanjangan IKRAP pada Organisasi Radio Antar Penduduk Indonesia (RAPI). Namun, data saya terinformasi sudah ada akun ( email ) yang terkoneksi dengan data saya.</p>
+    <p class="isi">Sehubungan dengan hal tersebut, saya memohon kiranya dapat mengirimkan email saya dan selanjutnya dilakukan reset password akun SDPPI saya.</p>
+    <p class="isi">Sebagai bahan pertimbangan, bersama ini saya lampirkan scan KTP dan KTA RAPI saya.</p>
+    <p class="isi">Demikian permohonan saya, atas bantuannya diucapkan terima kasih.</p>
+    <p>Wassalam,</p>
+
+    <div class="bawah">
+      <div class="ttd">Pemohon,<br><img id="imgTTD" style="display:none"><div class="nama-ttd" id="outNama2">KASMAWATI DG KANANG</div>Cp. <span id="outCp">0853-4172-0412</span></div>
+
+      <div class="lampiran-kanan">
+        <div class="box"><p>LAMPIRAN KTA</p><img id="imgKTA" style="display:none"></div>
+        <div class="box"><p>LAMPIRAN KTP</p><img id="imgKTP" style="display:none"></div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+function update(){
+  outKab.textContent=inKab.value; outKab2.textContent=inKab.value;
+  outTgl.textContent=inTgl.value; outBulan.textContent=inBulan.value; outTahun.textContent=inTahun.value;
+  outNama.textContent=inNama.value; outNama2.textContent=inNama.value;
+  outCall.textContent=inCall.value; outCp.textContent=inCp.value;
+}
+function loadImg(e,id){
+  const f=e.target.files[0]; if(!f) return;
+  const r=new FileReader();
+  r.onload=()=>{
+    if(id==='imgTTD'){ hapusLatarTTD(r.result, id); }
+    else { const im=document.getElementById(id); im.src=r.result; im.style.display='block'; }
+  };
+  r.readAsDataURL(f);
+}
+function hapusLatarTTD(dataUrl, id){
+  const img=new Image();
+  img.onload=()=>{
+    const c=document.createElement('canvas');
+    c.width=img.width; c.height=img.height;
+    const ctx=c.getContext('2d');
+    ctx.drawImage(img,0,0);
+    const d=ctx.getImageData(0,0,c.width,c.height);
+    const px=d.data;
+    for(let i=0;i<px.length;i+=4){
+      let R=px[i], G=px[i+1], B=px[i+2];
+      let terang = (R>150 && G>150 && B>150) || (R>140 && G>160 && B>180);
+      let abuTerang = (Math.abs(R-G)<25 && Math.abs(G-B)<25 && R>160);
+      if(terang || abuTerang){ px[i+3]=0; }
+      else { px[i]=Math.min(R,60); px[i+1]=Math.min(G,60); px[i+2]=Math.min(B,120); px[i+3]=255; }
+    }
+    ctx.putImageData(d,0,0);
+    const out=document.getElementById(id);
+    out.src=c.toDataURL('image/png');
+    out.style.display='block';
+  };
+  img.src=dataUrl;
+}
+update();
+</script>
+</body>
+</html>
